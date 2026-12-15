@@ -12,7 +12,7 @@ namespace Lab5
         /* Name: Adam Adegoke
          * Date: December 10 2026
          * This program rolls one dice or calculates mark stats.
-         * Link to your repo in GitHub: 
+         * Link to your repo in GitHub: https://github.com/Adamadegoke03/Lab5--Adam-Adegoke.git
          * */
 
         //class-level random object
