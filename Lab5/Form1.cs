@@ -1,3 +1,4 @@
+using System.Web;
 using System.Xml;
 
 namespace Lab5
@@ -50,7 +51,7 @@ namespace Lab5
             //place integers into labels
             lblDice1.Text = dice1.ToString();
             lblDice2.Text = dice2.ToString();
-            // call ftn GetName sending total and returning name
+            // call ftn GetName sending total and returning namee
             int diceTotal = dice1 + dice2;
             string name = GetName(diceTotal);
             //display name in label
@@ -151,36 +152,89 @@ namespace Lab5
         private void btnSwapNumbers_Click(object sender, EventArgs e)
         {
             //call ftn DataPresent twice sending string returning boolean
-
+            bool hasFirst = DataPresent(lblDice1.Text);
+            bool hasSecond = DataPresent(lblDice2.Text);
             //if data present in both labels, call SwapData sending both strings
 
-            //put data back into labels
+            if (hasFirst && hasSecond)
+            {
+                string first = lblDice1.Text;
+                string second = lblDice2.Text;
+                SwapData(ref first, ref second);
+                //put data back into labels
+                lblDice1.Text = first;
+                lblDice2.Text = second;
 
-            //if data not present in either label display error msg
+            }
+            else
+            {
+                //if data not present in either label display error msg
+                MessageBox.Show("Roll the dice");
+            }
+
+
+
         }
 
         /* Name: DataPresent
         * Sent: string
         * Return: bool (true if data, false if not) 
         * See if string is empty or not*/
+        private bool DataPresent(string text)
+        {
+            bool result;
 
+            if (text != "")
+            {
+                result = true;
+            }
+            else
+            {
+                result = false;
+            }
+            return result;
+        }
 
         /* Name: SwapData
         * Sent: 2 strings
         * Return: none 
         * Swaps the memory locations of two strings*/
+        private void SwapData(ref string swapOne, ref string swapTwo)
+        {
+            string container;
+            container = swapOne;
+            swapOne = swapTwo;
+            swapTwo = container;
+        }
 
         private void btnGenerate_Click(object sender, EventArgs e)
         {
             //declare variables and array
-
+            int count = (int)nudNumber.Value;
+            int[] marks = new int[count];
+      
             //check if seed value
-
+            int i = 0;
+            if (chkSeed.Checked)
+            {
+                rand = new Random(1000);
+            }
             //fill array using random number
+            while (i < marks.Length)
+            {
+                marks[i] = rand.Next(40, 101);
+                lstMarks.Items.Add(marks[i]);
+                i++;
+            }
 
             //call CalcStats sending and returning data
-
+            int pass = 0;
+            int fail = 0;
+            double average = CalcStats(marks, ref pass, ref fail);
             //display data sent back in labels - average, pass and fail
+            lblAverage.Text = average.ToString("f2");
+            lblPass.Text = pass.ToString();
+            lblFail.Text = fail.ToString();
             // Format average always showing 2 decimal places 
 
         } // end Generate click
@@ -190,6 +244,17 @@ namespace Lab5
             //hide group box mark stats and show the other
             grpMarkStats.Hide();
             grpOneRoll.Show();
+            ClearMarkStats();
+        }
+        //reset markstats
+        private void ClearMarkStats()
+        {
+            lblPass.Text = "";
+            lblFail.Text = "";
+            lblAverage.Text = "";
+            lstMarks.Items.Clear();
+            chkSeed.Checked = false;
+            nudNumber.Value = nudNumber.Minimum;
         }
 
         private void radRollStats_CheckedChanged(object sender, EventArgs e)
@@ -199,6 +264,18 @@ namespace Lab5
             grpMarkStats.Show();
         }
 
+        private void chkSeed_CheckedChanged(object sender, EventArgs e)
+        {
+            if (chkSeed.Checked)
+            {
+                DialogResult answer = MessageBox.Show("Are you sure you want a seed value?", "seed", MessageBoxButtons.YesNo);
+                if (answer == DialogResult.No)
+                {
+                    chkSeed.Checked = false;
+                }
+            }
+        }
+
         /* Name: CalcStats
         * Sent: array and 2 integers
         * Return: average (double) 
@@ -206,5 +283,25 @@ namespace Lab5
         * Passmark is 60%
         * Calculate average and count how many marks pass and fail
         * The pass and fail values must also get returned for display*/
+        private double CalcStats(int[] marks, ref int pass, ref int fail)
+        {
+            double total = 0;
+            double average;
+            foreach (int mark in marks)
+            {
+                total += mark;
+                if (mark >= 60)
+                {
+                    pass++;
+                }
+                else
+                {
+                    fail++;
+                }
+
+            }
+            average = total / marks.Length;
+            return average;
+        }
     }
 }
